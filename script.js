@@ -233,8 +233,8 @@
   initRevealObserver();
 
   observeReveals([...document.querySelectorAll(
-    '.resume-heading, .terminal > :not(.blank), .cms-band-header, .skill-meter, .email-link'
-  )], 45);
+    '.resume-hero-top, .resume-hero-meta, .resume-hero-copy, .chapter-title-col, .chapter-copy-col, .cms-band-header, .glass-panel, .skill-meter, .email-link'
+  )], 55);
 
   reducedMotion.addEventListener('change', event => {
     if (!event.matches) return;
@@ -282,6 +282,221 @@
   }
 
   // ==========================================================================
+  // 7B. HORIZONTAL CMS SLIDER ENGINE (Smooth Easing, Drag, Arrows & Dots)
+  // ==========================================================================
+  const sliderInstances = new Map();
+
+  function animateSliderScroll(track, targetX, duration = 560) {
+    const state = sliderInstances.get(track.id);
+    if (state?.animId) {
+      cancelAnimationFrame(state.animId);
+      state.animId = null;
+    }
+
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    const clamped = Math.max(0, Math.min(maxScroll, targetX));
+
+    if (reducedMotion.matches || Math.abs(clamped - track.scrollLeft) < 1) {
+      track.scrollLeft = clamped;
+      return;
+    }
+
+    const startX = track.scrollLeft;
+    const delta = clamped - startX;
+    const startTime = performance.now();
+    track.style.scrollSnapType = 'none';
+
+    function step(now) {
+      const t = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - t, 4);
+      track.scrollLeft = startX + delta * eased;
+      if (t < 1) {
+        const id = requestAnimationFrame(step);
+        if (state) state.animId = id;
+      } else {
+        track.scrollLeft = clamped;
+        track.style.scrollSnapType = '';
+        if (state) state.animId = null;
+      }
+    }
+
+    const id = requestAnimationFrame(step);
+    if (state) state.animId = id;
+  }
+
+  function getSliderCards(track) {
+    return [...track.children].filter(el => !el.classList.contains('cms-empty-state'));
+  }
+
+  function updateSliderVisualState(track) {
+    const id = track.id;
+    const shell = document.querySelector(`[data-slider-shell="${id}"]`);
+    const footer = document.querySelector(`[data-slider-footer="${id}"]`);
+    const prevBtn = document.querySelector(`[data-slider-prev="${id}"]`);
+    const nextBtn = document.querySelector(`[data-slider-next="${id}"]`);
+    const cards = getSliderCards(track);
+
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    const left = track.scrollLeft;
+    const hasPrev = left > 6;
+    const hasNext = left < maxScroll - 6;
+
+    if (shell) {
+      shell.classList.toggle('has-prev', hasPrev);
+      shell.classList.toggle('has-next', hasNext);
+    }
+    if (prevBtn) prevBtn.disabled = !hasPrev;
+    if (nextBtn) nextBtn.disabled = !hasNext;
+
+    if (footer) {
+      footer.hidden = cards.length === 0;
+      const fill = footer.querySelector('.slider-progress-fill');
+      if (fill) {
+        if (maxScroll <= 2) {
+          fill.style.transform = 'scaleX(1)';
+        } else {
+          const baseRatio = Math.min(0.85, Math.max(0.18, track.clientWidth / Math.max(1, track.scrollWidth)));
+          const progress = baseRatio + (1 - baseRatio) * (left / maxScroll);
+          fill.style.transform = `scaleX(${Math.min(1, Math.max(0.12, progress)).toFixed(4)})`;
+        }
+      }
+
+      const dots = [...footer.querySelectorAll('.slider-dot')];
+      if (dots.length && cards.length) {
+        let activeIdx = 0;
+        if (maxScroll <= 2) {
+          activeIdx = 0;
+        } else if (left >= maxScroll - 8) {
+          activeIdx = cards.length - 1;
+        } else {
+          let bestDist = Infinity;
+          cards.forEach((card, idx) => {
+            const dist = Math.abs(card.offsetLeft - left);
+            if (dist < bestDist) {
+              bestDist = dist;
+              activeIdx = idx;
+            }
+          });
+        }
+        dots.forEach((dot, idx) => {
+          const isAct = idx === activeIdx;
+          dot.classList.toggle('is-active', isAct);
+          dot.setAttribute('aria-selected', String(isAct));
+        });
+      }
+    }
+  }
+
+  function initCmsSlider(track) {
+    if (!track || sliderInstances.has(track.id)) return;
+    const id = track.id;
+    const state = { animId: null, dragging: false, moved: false, startX: 0, startLeft: 0, rafScroll: null };
+    sliderInstances.set(id, state);
+
+    const prevBtn = document.querySelector(`[data-slider-prev="${id}"]`);
+    const nextBtn = document.querySelector(`[data-slider-next="${id}"]`);
+
+    function slideByCard(dir) {
+      const cards = getSliderCards(track);
+      if (!cards.length) return;
+      const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || '20') || 20;
+      const step = (cards[0].getBoundingClientRect().width || 300) + gap;
+      animateSliderScroll(track, track.scrollLeft + dir * step);
+    }
+
+    prevBtn?.addEventListener('click', () => slideByCard(-1));
+    nextBtn?.addEventListener('click', () => slideByCard(1));
+
+    track.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        slideByCard(1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        slideByCard(-1);
+      }
+    });
+
+    track.addEventListener('scroll', () => {
+      if (state.rafScroll) return;
+      state.rafScroll = requestAnimationFrame(() => {
+        state.rafScroll = null;
+        updateSliderVisualState(track);
+      });
+    }, { passive: true });
+
+    // Smooth mouse drag-to-scroll on desktop
+    track.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      if (state.animId) {
+        cancelAnimationFrame(state.animId);
+        state.animId = null;
+      }
+      state.dragging = true;
+      state.moved = false;
+      state.startX = e.clientX;
+      state.startLeft = track.scrollLeft;
+    });
+
+    window.addEventListener('pointermove', e => {
+      if (!state.dragging) return;
+      const dx = e.clientX - state.startX;
+      if (Math.abs(dx) > 6) {
+        if (!state.moved) {
+          state.moved = true;
+          track.classList.add('is-dragging');
+        }
+        track.scrollLeft = state.startLeft - dx * 1.15;
+      }
+    });
+
+    const endDrag = () => {
+      if (!state.dragging) return;
+      state.dragging = false;
+      track.classList.remove('is-dragging');
+      if (state.moved) {
+        window.setTimeout(() => { state.moved = false; }, 60);
+      }
+    };
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+  }
+
+  function refreshCmsSlider(track, resetPosition = true) {
+    if (!track) return;
+    initCmsSlider(track);
+
+    if (resetPosition) track.scrollLeft = 0;
+
+    const cards = getSliderCards(track);
+    cards.forEach((card, idx) => {
+      card.style.setProperty('--slide-delay', `${Math.min(idx, 5) * 75}ms`);
+      card.classList.add('is-slide-entering');
+    });
+
+    const footer = document.querySelector(`[data-slider-footer="${track.id}"]`);
+    const dotsWrap = footer?.querySelector('.slider-dots');
+    if (dotsWrap) {
+      dotsWrap.innerHTML = cards.map((_, idx) =>
+        `<button type="button" class="slider-dot${idx === 0 ? ' is-active' : ''}" data-slide-idx="${idx}" role="tab" aria-selected="${idx === 0}" aria-label="Go to slide ${idx + 1}"></button>`
+      ).join('');
+      dotsWrap.querySelectorAll('.slider-dot').forEach(dot => {
+        dot.addEventListener('click', () => {
+          const targetCard = cards[Number(dot.dataset.slideIdx)];
+          if (!targetCard) return;
+          animateSliderScroll(track, targetCard.offsetLeft);
+        });
+      });
+    }
+
+    requestAnimationFrame(() => updateSliderVisualState(track));
+  }
+
+  function wasSliderDragged(track) {
+    return Boolean(sliderInstances.get(track?.id)?.moved);
+  }
+
+  // ==========================================================================
   // 8. RENDER CMS 1: ART GALLERY
   // ==========================================================================
   const artGrid = document.getElementById('cms-art-grid');
@@ -295,7 +510,8 @@
     }
 
     if (!items.length) {
-      artGrid.innerHTML = `<div class="cms-empty-state" style="grid-column:1/-1;">No artworks published yet.</div>`;
+      artGrid.innerHTML = `<div class="cms-empty-state" style="flex:1;">No artworks published yet.</div>`;
+      refreshCmsSlider(artGrid, true);
       return;
     }
 
@@ -306,7 +522,7 @@
         ? `<img class="painting" src="${escapeHtml(art.image)}" alt="${escapeHtml(art.title || 'Artwork')}" loading="lazy" decoding="async">`
         : `<div class="frame-art-placeholder art-placeholder">
              <span class="frame-art-index">${num}</span>
-             <span class="frame-art-barcode" aria-hidden="true">${escapeHtml((art.title || 'ARTWORK').slice(0, 12).toUpperCase())}</span>
+             <span class="frame-art-headline">${escapeHtml(art.title || 'Untitled Artwork')}</span>
              <span class="frame-art-cat">${escapeHtml(art.medium || 'Visual Art')}</span>
            </div>`;
 
@@ -314,7 +530,7 @@
         <figure class="painting-item" tabindex="0" role="button" data-art-id="${escapeHtml(art.id)}" aria-label="View artwork ${escapeHtml(art.title)}">
           <div class="painting-frame-wrap">${visual}</div>
           <figcaption class="painting-caption">
-            <span class="painting-caption-title">${num} // ${escapeHtml(art.title || 'Untitled')}</span>
+            <span class="painting-caption-title">${num} · ${escapeHtml(art.title || 'Untitled')}</span>
             <span class="painting-caption-meta">${escapeHtml([art.medium, art.year].filter(Boolean).join(' · '))}</span>
           </figcaption>
         </figure>`;
@@ -322,7 +538,10 @@
 
     const cards = [...artGrid.querySelectorAll('.painting-item')];
     cards.forEach(card => {
-      const open = () => openArtModal(card.dataset.artId);
+      const open = () => {
+        if (wasSliderDragged(artGrid)) return;
+        openArtModal(card.dataset.artId);
+      };
       card.addEventListener('click', open);
       card.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -332,7 +551,7 @@
       });
     });
 
-    observeReveals(cards, 75);
+    refreshCmsSlider(artGrid, true);
     bindFluidTilt(cards);
   }
 
@@ -382,7 +601,8 @@
     }
 
     if (!filtered.length) {
-      projectsGrid.innerHTML = `<div class="cms-empty-state">No projects in this category yet.</div>`;
+      projectsGrid.innerHTML = `<div class="cms-empty-state" style="flex:1;">No projects in this category yet.</div>`;
+      refreshCmsSlider(projectsGrid, true);
       return;
     }
 
@@ -394,7 +614,7 @@
         ? `<img src="${escapeHtml(proj.image)}" alt="${escapeHtml(proj.title)}" loading="lazy" decoding="async">`
         : `<div class="frame-art-placeholder">
              <span class="frame-art-index">${num}</span>
-             <span class="frame-art-barcode" aria-hidden="true">${escapeHtml((proj.title || 'PROJECT').slice(0, 14).toUpperCase())}</span>
+             <span class="frame-art-headline">${escapeHtml(proj.title || 'Selected Work')}</span>
              <span class="frame-art-cat">${escapeHtml(proj.category || 'Project')}</span>
            </div>`;
 
@@ -403,7 +623,7 @@
           <div class="frame-canvas">${visual}</div>
           <div class="frame-plaque">
             <div class="frame-meta">
-              <span>${num} // ${escapeHtml(proj.category || 'Project')}</span>
+              <span>${num} · ${escapeHtml(proj.category || 'Project')}</span>
               <span>${escapeHtml(proj.year || '')}</span>
             </div>
             <h4 class="frame-title">${escapeHtml(proj.title)}</h4>
@@ -418,7 +638,10 @@
 
     const cards = [...projectsGrid.querySelectorAll('.gallery-frame-card')];
     cards.forEach(card => {
-      const open = () => openProjectModal(card.dataset.projectId);
+      const open = () => {
+        if (wasSliderDragged(projectsGrid)) return;
+        openProjectModal(card.dataset.projectId);
+      };
       card.addEventListener('click', open);
       card.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -428,7 +651,7 @@
       });
     });
 
-    observeReveals(cards, 70);
+    refreshCmsSlider(projectsGrid, true);
     bindFluidTilt(cards);
   }
 
@@ -479,7 +702,7 @@
       const isExp = normalizeTimelineType(item.type) === 'experience';
       const badgeLabel = isExp ? 'Experience' : 'Education';
       const orgLine = [item.organization, item.location].filter(Boolean).join(' · ');
-      const highlights = (item.highlights || []).map(h => `<span class="timeline-chip">[+] ${escapeHtml(h)}</span>`).join('');
+      const highlights = (item.highlights || []).map(h => `<span class="timeline-chip">${escapeHtml(h)}</span>`).join('');
 
       return `
         <li class="timeline-entry">
@@ -594,7 +817,7 @@
       visual.innerHTML = `
         <div class="frame-art-placeholder">
           <span class="frame-art-index">${escapeHtml(art.year || 'ART')}</span>
-          <span class="frame-art-barcode" aria-hidden="true">${escapeHtml((art.title || 'ARTWORK').slice(0, 18).toUpperCase())}</span>
+          <span class="frame-art-headline">${escapeHtml(art.title || 'Untitled Artwork')}</span>
           <span class="frame-art-cat">${escapeHtml(art.medium || 'Visual Art')}</span>
         </div>`;
     }
@@ -622,7 +845,7 @@
       visual.innerHTML = `
         <div class="frame-art-placeholder">
           <span class="frame-art-index">${escapeHtml(proj.year || 'WORK')}</span>
-          <span class="frame-art-barcode" aria-hidden="true">${escapeHtml((proj.title || 'PROJECT').slice(0, 18).toUpperCase())}</span>
+          <span class="frame-art-headline">${escapeHtml(proj.title || 'Selected Work')}</span>
           <span class="frame-art-cat">${escapeHtml(proj.category || 'Project')}</span>
         </div>`;
     }
@@ -1489,6 +1712,8 @@
     scheduleFluidFrame();
     updateFilterIndicator(projectsFilterBar);
     updateFilterIndicator(timelineFilterBar);
+    if (artGrid) updateSliderVisualState(artGrid);
+    if (projectsGrid) updateSliderVisualState(projectsGrid);
   }, { passive: true });
 
   renderFluidFrame();

@@ -12,18 +12,19 @@
   <link rel="preload" href="./assets/fonts/libre-barcode-128.ttf" as="font" type="font/ttf">
   <link rel="preload" href="./assets/fonts/libre-barcode-39-text.ttf" as="font" type="font/ttf">
   <link rel="preload" href="./assets/fonts/inter-regular.ttf" as="font" type="font/ttf">
-  <link rel="stylesheet" href="./styles.css?v=16">
+  <link rel="stylesheet" href="./styles.css?v=22">
   <script src="./cms-data.js?v=3" defer></script>
-  <script src="./script.js?v=13" defer></script>
+  <script src="./script.js?v=18" defer></script>
 </head>
 <body class="is-loading">
   <!-- EDITORIAL LOADING SCREEN -->
   <div id="preloader" class="preloader" role="status" aria-live="polite" aria-label="Loading portfolio">
+    <div class="preloader-atmosphere" aria-hidden="true"></div>
     <div class="preloader-inner">
-      <p class="preloader-kicker">WITHMUSH_ // PORTFOLIO</p>
+      <span class="preloader-kicker">Mushab Aqil S · Portfolio</span>
       <div class="preloader-barcode" aria-hidden="true">MUSHAB</div>
-      <div class="preloader-terminal">
-        <span class="preloader-cmd">$ init portfolio --mode=editorial</span>
+      <div class="preloader-status">
+        <span class="preloader-cmd">Preparing portfolio</span>
         <span id="preloader-pct" class="preloader-pct">00%</span>
       </div>
       <div class="preloader-track" aria-hidden="true">
@@ -61,217 +62,300 @@
     </section>
 
     <section id="resume" class="resume" aria-labelledby="resume-title">
-      <!-- 01 — CREATIVE DEVELOPMENT (Intro before Art Gallery CMS) -->
-      <div class="creative">
-        <h2 id="resume-title" class="resume-heading">Resume</h2>
-        <div class="terminal creative-text">
-          <p class="terminal-identity">MUSHAB AQIL SULAEMAN</p>
-          <p><span class="code-prompt">$ whoami</span>  Mushab Aqil Sulaeman — Data Science Student @ Telkom University · Creative Thinker · Self-Taught Builder</p>
-          <p class="blank" aria-hidden="true">&#160;</p>
-          <h3 class="terminal-heading">01 — CREATIVE DEVELOPMENT</h3>
-          <p class="blank" aria-hidden="true">&#160;</p>
-          <p class="terminal-label">MODULE: CMS_ART_GALLERY</p>
-          <pre class="code-block"><code><span class="code-kw">class</span> <span class="code-fn">CreativeDevelopment</span>:
-    <span class="code-kw">def</span> <span class="code-fn">__init__</span>(<span class="code-self">self</span>, source=<span class="code-str">"cms-data.js"</span>):
-        <span class="code-self">self</span>.medium  = <span class="code-str">"Painting &amp; Visual Art"</span>
-        <span class="code-self">self</span>.purpose = <span class="code-str">"Creative Exploration"</span>
-        <span class="code-self">self</span>.focus   = [
-            <span class="code-str">"Visual Thinking"</span>,
-            <span class="code-str">"Observation"</span>,
-            <span class="code-str">"Expression"</span>,
-            <span class="code-str">"Experimentation"</span>
-        ]
-
-    <span class="code-kw">def</span> <span class="code-fn">exhibit</span>(<span class="code-self">self</span>):
-        <span class="code-kw">return</span> cms.query(<span class="code-str">"artGallery"</span>, frame=<span class="code-str">"white_mat"</span>)</code></pre>
-          <p class="blank" aria-hidden="true">&#160;</p>
-          <p class="terminal-subhead">Overview</p>
-          <p>Painting serves as a core medium for cultivating creativity and visual thinking. Through observing, exploring color, arranging composition, and translating abstract thoughts into form, painting becomes more than artistic expression—it is an exercise in perspective and bringing raw ideas to life.</p>
-          <p class="blank" aria-hidden="true">&#160;</p>
-          <p class="terminal-pipeline">IDEA │ OBSERVATION │ EXPLORATION │ EXPERIMENTATION │ VISUAL OUTPUT │ REFLECTION</p>
-          <p class="blank" aria-hidden="true">&#160;</p>
-          <p class="terminal-subhead">Skills Developed</p>
-          <p>[+] Creativity</p>
-          <p>[+] Visual Observation</p>
-          <p>[+] Problem Solving</p>
-          <p>[+] Experimentation</p>
-          <p>[+] Attention to Detail</p>
-          <p>[+] Self Expression</p>
+      <!-- RESUME OPENER — Echoing the HELLO / About Editorial Composition -->
+      <div class="resume-hero">
+        <div class="resume-hero-scene" aria-hidden="true">
+          <div class="resume-hero-atmosphere"></div>
         </div>
-      </div>
-
-      <!-- CMS 1: ART GALLERY -->
-      <div class="painting-gallery" aria-label="Art gallery">
-        <div class="cms-band-inner">
-          <div class="cms-band-header art-band-header">
-            <div class="cms-band-meta">
-              <span class="cms-band-kicker">CMS // ART GALLERY</span>
-              <span id="art-count" class="cms-band-count">0 artworks</span>
-            </div>
+        <div class="resume-hero-inner">
+          <div class="resume-hero-top">
+            <span class="editorial-pill">Resume · Portfolio Archive</span>
+            <h2 id="resume-title" class="resume-heading" title="Resume">RESUME</h2>
           </div>
-          <div id="cms-art-grid" class="painting-pair" aria-live="polite"></div>
-        </div>
-      </div>
-
-      <!-- 02 — PROJECTS ARCHIVE (Intro before Projects CMS) -->
-      <div class="resume-band projects-intro">
-        <div class="terminal">
-          <h3 class="terminal-heading">02 — PROJECTS ARCHIVE</h3>
-          <p class="blank" aria-hidden="true">&#160;</p>
-          <p class="terminal-label">MODULE: CMS_PROJECTS</p>
-          <pre class="code-block"><code><span class="code-kw">class</span> <span class="code-fn">ProjectArchive</span>:
-    <span class="code-kw">def</span> <span class="code-fn">__init__</span>(<span class="code-self">self</span>, source=<span class="code-str">"cms-data.js"</span>):
-        <span class="code-self">self</span>.source  = source
-        <span class="code-self">self</span>.domains = [<span class="code-str">"Data Science"</span>, <span class="code-str">"Web Engineering"</span>, <span class="code-str">"Creative Art"</span>]
-        <span class="code-self">self</span>.display = <span class="code-str">"framed_gallery"</span>
-
-    <span class="code-kw">def</span> <span class="code-fn">load_works</span>(<span class="code-self">self</span>):
-        <span class="code-kw">return</span> cms.query(<span class="code-str">"projects"</span>, sort=<span class="code-str">"latest"</span>)</code></pre>
-          <p class="blank" aria-hidden="true">&#160;</p>
-          <p class="terminal-subhead">Overview</p>
-          <p>This archive brings together selected works I have built—spanning data analysis, web engineering, and creative experiments. Each project is managed through a structured CMS and presented as a framed exhibition piece so its stack, context, and outcomes can be explored clearly.</p>
-          <p class="blank" aria-hidden="true">&#160;</p>
-          <p class="terminal-pipeline">CONCEPT │ ARCHITECTURE │ BUILD │ ITERATE │ SHOWCASE</p>
-        </div>
-      </div>
-
-      <!-- CMS 2: PROJECTS GALLERY -->
-      <div class="cms-gallery-band projects-band" aria-label="Projects gallery">
-        <div class="cms-band-inner">
-          <div class="cms-band-header">
-            <div class="cms-band-meta">
-              <span class="cms-band-kicker">CMS // PROJECTS</span>
-              <span id="projects-count" class="cms-band-count">0 projects</span>
+          <div class="resume-hero-bottom">
+            <div class="resume-hero-meta">
+              <span class="resume-meta-item">Telkom University</span>
+              <span class="resume-meta-dot" aria-hidden="true">·</span>
+              <span class="resume-meta-item">Data Science</span>
+              <span class="resume-meta-dot" aria-hidden="true">·</span>
+              <span class="resume-meta-item">Visual Art &amp; Code</span>
             </div>
-            <div class="cms-band-controls">
-              <div id="projects-filter-bar" class="cms-filter-bar" role="tablist" aria-label="Filter projects by category">
-                <span class="filter-indicator" aria-hidden="true"></span>
+            <div class="resume-hero-copy">
+              <p class="resume-hero-lead">Mushab Aqil Sulaeman</p>
+              <p class="resume-hero-sub">Data Science student at Telkom University, creative thinker, and self-taught builder—bringing together visual art, engineering, and analytical craft in one continuous exploration.</p>
+              <div class="editorial-pill-row" aria-label="Core disciplines">
+                <a class="editorial-pill is-link" href="#chapter-creative">01 Creative Art</a>
+                <a class="editorial-pill is-link" href="#chapter-projects">02 Projects</a>
+                <a class="editorial-pill is-link" href="#chapter-journey">03 Education &amp; Exp</a>
+                <a class="editorial-pill is-link" href="#chapter-mindset">04 Mindset</a>
               </div>
             </div>
           </div>
-          <div id="cms-projects-grid" class="projects-grid" aria-live="polite"></div>
         </div>
       </div>
 
-      <!-- 03 — EDUCATION & EXPERIENCE (Intro before Education & Experience CMS) -->
-      <div class="resume-band education-intro">
-        <div class="terminal">
-          <h3 class="terminal-heading">03 — EDUCATION &amp; EXPERIENCE</h3>
-          <p class="blank" aria-hidden="true">&#160;</p>
-          <p class="terminal-label">MODULE: CMS_EDUCATION_EXPERIENCE</p>
-          <pre class="code-block"><code><span class="code-self">student_journey</span> = {
-    <span class="code-str">"name"</span>:       <span class="code-str">"Mushab Aqil Sulaeman"</span>,
-    <span class="code-str">"role"</span>:       <span class="code-str">"Data Science Student"</span>,
-    <span class="code-str">"university"</span>: <span class="code-str">"Telkom University"</span>,
-    <span class="code-str">"tracks"</span>:     [<span class="code-str">"Education"</span>, <span class="code-str">"Experience"</span>, <span class="code-str">"Self-Taught"</span>]
-}
-
-<span class="code-self">timeline</span> = cms.load(<span class="code-str">"educationExperience"</span>, order=<span class="code-str">"chronological"</span>)
-<span class="code-fn">print</span>(<span class="code-self">timeline</span>)</code></pre>
-          <p class="blank" aria-hidden="true">&#160;</p>
-          <p class="terminal-subhead">Overview</p>
-          <p>As a Data Science student at Telkom University, I study how data can be used to frame complex problems, uncover meaningful patterns, and inform better decisions—combining mathematics, statistics, algorithms, programming, and machine learning.</p>
-          <p class="blank" aria-hidden="true">&#160;</p>
-          <p>Below is a chronological record of my academic background and hands-on experience, illustrating how formal study meets independent practice.</p>
-          <p class="blank" aria-hidden="true">&#160;</p>
-          <p class="terminal-pipeline">MATHEMATICS │ STATISTICS │ PROGRAMMING │ DATA ANALYSIS │ MACHINE LEARNING</p>
-          <p class="blank" aria-hidden="true">&#160;</p>
-          <p class="terminal-subhead">Current Learning Stack</p>
-          <pre class="code-block code-block-compact"><code><span class="code-self">learning</span> = [
-    <span class="code-str">"Python"</span>, <span class="code-str">"Statistics"</span>, <span class="code-str">"Mathematics"</span>,
-    <span class="code-str">"Algorithms"</span>, <span class="code-str">"Data Analysis"</span>, <span class="code-str">"SQL"</span>, <span class="code-str">"Machine Learning"</span>
-]</code></pre>
-        </div>
-      </div>
-
-      <!-- CMS 3: EDUCATION & EXPERIENCE TIMELINE -->
-      <div class="cms-gallery-band timeline-band" aria-label="Education and experience timeline">
-        <div class="cms-band-inner">
-          <div class="cms-band-header">
-            <div class="cms-band-meta">
-              <span class="cms-band-kicker">CMS // EDUCATION &amp; EXPERIENCE</span>
-              <span id="timeline-count" class="cms-band-count">0 entries</span>
+      <!-- 01 — CREATIVE DEVELOPMENT & ART GALLERY -->
+      <div id="chapter-creative" class="editorial-chapter">
+        <div class="chapter-inner">
+          <div class="chapter-header">
+            <div class="chapter-title-col">
+              <span class="editorial-pill">01 · Creative Development</span>
+              <h3 class="chapter-title">Painting &amp; Visual Thinking</h3>
+              <p class="chapter-kicker-note">Artistic exploration as a discipline for observation, composition, and form.</p>
             </div>
-            <div class="cms-band-controls">
-              <div id="timeline-filter-bar" class="cms-filter-bar" role="tablist" aria-label="Filter education and experience">
-                <span class="filter-indicator" aria-hidden="true"></span>
-                <button type="button" class="cms-filter-btn is-active" data-filter="all" role="tab" aria-selected="true">All</button>
-                <button type="button" class="cms-filter-btn" data-filter="education" role="tab" aria-selected="false">Education</button>
-                <button type="button" class="cms-filter-btn" data-filter="experience" role="tab" aria-selected="false">Experience</button>
+            <div class="chapter-copy-col">
+              <p class="chapter-lead">Painting serves as a core medium for cultivating creativity and visual thinking. Through observing, exploring color, arranging composition, and translating abstract thoughts into form, painting becomes more than artistic expression—it is an exercise in perspective and bringing raw ideas to life.</p>
+              <div class="editorial-meta-grid">
+                <div class="editorial-meta-block">
+                  <span class="editorial-meta-label">Creative Process</span>
+                  <div class="editorial-pill-row is-compact">
+                    <span class="glass-chip">Idea</span>
+                    <span class="glass-chip">Observation</span>
+                    <span class="glass-chip">Exploration</span>
+                    <span class="glass-chip">Experimentation</span>
+                    <span class="glass-chip">Visual Output</span>
+                    <span class="glass-chip">Reflection</span>
+                  </div>
+                </div>
+                <div class="editorial-meta-block">
+                  <span class="editorial-meta-label">Skills Developed</span>
+                  <div class="editorial-pill-row is-compact">
+                    <span class="glass-chip">Creativity</span>
+                    <span class="glass-chip">Visual Observation</span>
+                    <span class="glass-chip">Problem Solving</span>
+                    <span class="glass-chip">Experimentation</span>
+                    <span class="glass-chip">Attention to Detail</span>
+                    <span class="glass-chip">Self Expression</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-          <ol id="cms-timeline-list" class="timeline-list" aria-live="polite"></ol>
-        </div>
-      </div>
 
-      <!-- 04 — SELF-TAUGHT DEVELOPMENT -->
-      <div class="resume-band learning">
-        <div class="terminal">
-          <h3 class="terminal-heading">04 — SELF-TAUGHT DEVELOPMENT</h3>
-          <p class="blank" aria-hidden="true">&#160;</p>
-          <p class="terminal-label">SYSTEM: AUTODIDACTIC LEARNING</p>
-          <pre class="code-block"><code><span class="code-kw">class</span> <span class="code-fn">SelfTaughtSystem</span>:
-    <span class="code-kw">def</span> <span class="code-fn">learn</span>(<span class="code-self">self</span>, problem):
-        problem   = <span class="code-self">self</span>.identify(problem)
-        knowledge = <span class="code-self">self</span>.research(problem)
-        practice  = <span class="code-self">self</span>.experiment(knowledge)
-        result    = <span class="code-self">self</span>.evaluate(practice)
-        <span class="code-kw">return</span> result</code></pre>
-          <p class="blank" aria-hidden="true">&#160;</p>
-          <p class="terminal-subhead">Philosophy</p>
-          <p>Self-taught capability grows from curiosity, deliberate exploration, and the willingness to step into unfamiliar territory.</p>
-          <p class="blank" aria-hidden="true">&#160;</p>
-          <p>To me, learning is not merely absorbing information—it means understanding how systems work, putting ideas into practice, spotting mistakes, and refining them through iteration.</p>
-          <p class="blank" aria-hidden="true">&#160;</p>
-          <p><span class="code-prompt">$ learn --mode=self-taught</span>  &gt; encounter_problem &gt; search_information &gt; understand_concept &gt; build_experiment &gt; make_mistakes &gt; analyze &gt; improve &gt; repeat</p>
-        </div>
-      </div>
-
-      <!-- CORE PRINCIPLES & CURRENT VERSION -->
-      <div class="principles">
-        <div class="terminal">
-          <h3 class="terminal-heading">CORE PRINCIPLES</h3>
-          <pre class="code-block code-block-light"><code>principles = {
-    "creativity": "Create before judging.",
-    "learning":   "Understand before memorizing.",
-    "failure":    "Treat mistakes as data.",
-    "growth":     "Improve through iteration.",
-    "curiosity":  "Keep asking why."
-}</code></pre>
-          <p class="blank" aria-hidden="true">&#160;</p>
-          <h3 class="terminal-heading">CURRENT VERSION</h3>
-          <p>MUSHAB_AQIL_SULAEMAN</p>
-          <div class="skill-meters" aria-label="Current skill exploration levels">
-            <div class="skill-meter" data-level="80">
-              <span class="skill-label">Creative Development</span>
-              <span class="skill-track" aria-hidden="true"><span class="skill-fill"></span></span>
-              <span class="skill-pct">80%</span>
+          <!-- CMS 1: ART GALLERY -->
+          <div class="painting-gallery" aria-label="Art gallery">
+            <div class="cms-band-header art-band-header">
+              <div class="cms-band-meta">
+                <span class="cms-band-kicker">Art Gallery</span>
+                <span id="art-count" class="cms-band-count">0 artworks</span>
+              </div>
+              <div class="cms-band-controls">
+                <div class="slider-nav" aria-label="Art gallery slider controls">
+                  <button type="button" class="slider-btn" data-slider-prev="cms-art-grid" aria-label="Previous artworks">&larr;</button>
+                  <button type="button" class="slider-btn" data-slider-next="cms-art-grid" aria-label="Next artworks">&rarr;</button>
+                </div>
+              </div>
             </div>
-            <div class="skill-meter" data-level="72">
-              <span class="skill-label">Data Science</span>
-              <span class="skill-track" aria-hidden="true"><span class="skill-fill"></span></span>
-              <span class="skill-pct">72%</span>
+            <div class="cms-slider-shell" data-slider-shell="cms-art-grid">
+              <div id="cms-art-grid" class="painting-pair cms-slider-track" tabindex="0" aria-live="polite"></div>
             </div>
-            <div class="skill-meter" data-level="68">
-              <span class="skill-label">Programming</span>
-              <span class="skill-track" aria-hidden="true"><span class="skill-fill"></span></span>
-              <span class="skill-pct">68%</span>
-            </div>
-            <div class="skill-meter" data-level="95">
-              <span class="skill-label">Self-Taught Learning</span>
-              <span class="skill-track" aria-hidden="true"><span class="skill-fill"></span></span>
-              <span class="skill-pct">95%</span>
-            </div>
-            <div class="skill-meter" data-level="100">
-              <span class="skill-label">Continuous Exploration</span>
-              <span class="skill-track" aria-hidden="true"><span class="skill-fill"></span></span>
-              <span class="skill-pct">100%</span>
+            <div class="slider-footer" data-slider-footer="cms-art-grid">
+              <div class="slider-dots" role="tablist" aria-label="Art gallery slides"></div>
+              <div class="slider-progress-track" aria-hidden="true">
+                <span class="slider-progress-fill"></span>
+              </div>
             </div>
           </div>
-          <p class="blank" aria-hidden="true">&#160;</p>
-          <p>$ git status  On branch: self-development  modified: creativity knowledge programming analytical_thinking  untracked: new_ideas new_projects new_questions  nothing is finished.</p>
-          <p class="closing">Learn. Create. Analyze. Iterate.</p>
+        </div>
+      </div>
+
+      <!-- 02 — PROJECTS ARCHIVE -->
+      <div id="chapter-projects" class="editorial-chapter">
+        <div class="chapter-inner">
+          <div class="chapter-header">
+            <div class="chapter-title-col">
+              <span class="editorial-pill">02 · Projects Archive</span>
+              <h3 class="chapter-title">Selected Works &amp; Experiments</h3>
+              <p class="chapter-kicker-note">Bridging data science, web engineering, and visual storytelling.</p>
+            </div>
+            <div class="chapter-copy-col">
+              <p class="chapter-lead">This archive brings together selected works I have built—spanning data analysis, web engineering, and creative experiments. Each piece highlights the stack, context, and outcomes behind turning raw concepts into finished artifacts.</p>
+              <div class="editorial-meta-block">
+                <span class="editorial-meta-label">Build Workflow</span>
+                <div class="editorial-pill-row is-compact">
+                  <span class="glass-chip">Concept</span>
+                  <span class="glass-chip">Architecture</span>
+                  <span class="glass-chip">Build</span>
+                  <span class="glass-chip">Iterate</span>
+                  <span class="glass-chip">Showcase</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CMS 2: PROJECTS GALLERY -->
+          <div class="cms-gallery-band projects-band" aria-label="Projects gallery">
+            <div class="cms-band-header">
+              <div class="cms-band-meta">
+                <span class="cms-band-kicker">Featured Projects</span>
+                <span id="projects-count" class="cms-band-count">0 projects</span>
+              </div>
+              <div class="cms-band-controls">
+                <div id="projects-filter-bar" class="cms-filter-bar" role="tablist" aria-label="Filter projects by category">
+                  <span class="filter-indicator" aria-hidden="true"></span>
+                </div>
+                <div class="slider-nav" aria-label="Projects slider controls">
+                  <button type="button" class="slider-btn" data-slider-prev="cms-projects-grid" aria-label="Previous projects">&larr;</button>
+                  <button type="button" class="slider-btn" data-slider-next="cms-projects-grid" aria-label="Next projects">&rarr;</button>
+                </div>
+              </div>
+            </div>
+            <div class="cms-slider-shell" data-slider-shell="cms-projects-grid">
+              <div id="cms-projects-grid" class="projects-grid cms-slider-track" tabindex="0" aria-live="polite"></div>
+            </div>
+            <div class="slider-footer" data-slider-footer="cms-projects-grid">
+              <div class="slider-dots" role="tablist" aria-label="Projects slides"></div>
+              <div class="slider-progress-track" aria-hidden="true">
+                <span class="slider-progress-fill"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 03 — EDUCATION & EXPERIENCE -->
+      <div id="chapter-journey" class="editorial-chapter">
+        <div class="chapter-inner">
+          <div class="chapter-header">
+            <div class="chapter-title-col">
+              <span class="editorial-pill">03 · Education &amp; Experience</span>
+              <h3 class="chapter-title">Academic &amp; Independent Path</h3>
+              <p class="chapter-kicker-note">Where formal Data Science study meets self-directed practice.</p>
+            </div>
+            <div class="chapter-copy-col">
+              <p class="chapter-lead">As a Data Science student at Telkom University, I study how data can frame complex problems, uncover meaningful patterns, and inform better decisions—combining mathematics, statistics, algorithms, programming, and machine learning.</p>
+              <p class="chapter-subcopy">Below is a chronological record of my academic background and hands-on experience, illustrating how formal study meets independent practice.</p>
+              <div class="editorial-meta-block">
+                <span class="editorial-meta-label">Current Learning Stack</span>
+                <div class="editorial-pill-row is-compact">
+                  <span class="glass-chip">Python</span>
+                  <span class="glass-chip">Statistics</span>
+                  <span class="glass-chip">Mathematics</span>
+                  <span class="glass-chip">Algorithms</span>
+                  <span class="glass-chip">Data Analysis</span>
+                  <span class="glass-chip">SQL</span>
+                  <span class="glass-chip">Machine Learning</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CMS 3: EDUCATION & EXPERIENCE TIMELINE -->
+          <div class="cms-gallery-band timeline-band" aria-label="Education and experience timeline">
+            <div class="cms-band-header">
+              <div class="cms-band-meta">
+                <span class="cms-band-kicker">Timeline</span>
+                <span id="timeline-count" class="cms-band-count">0 entries</span>
+              </div>
+              <div class="cms-band-controls">
+                <div id="timeline-filter-bar" class="cms-filter-bar" role="tablist" aria-label="Filter education and experience">
+                  <span class="filter-indicator" aria-hidden="true"></span>
+                  <button type="button" class="cms-filter-btn is-active" data-filter="all" role="tab" aria-selected="true">All</button>
+                  <button type="button" class="cms-filter-btn" data-filter="education" role="tab" aria-selected="false">Education</button>
+                  <button type="button" class="cms-filter-btn" data-filter="experience" role="tab" aria-selected="false">Experience</button>
+                </div>
+              </div>
+            </div>
+            <ol id="cms-timeline-list" class="timeline-list" aria-live="polite"></ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- 04 — SELF-TAUGHT PHILOSOPHY, CORE PRINCIPLES & CURRENT VERSION -->
+      <div id="chapter-mindset" class="editorial-chapter chapter-mindset">
+        <div class="chapter-inner">
+          <div class="chapter-header">
+            <div class="chapter-title-col">
+              <span class="editorial-pill">04 · Self-Taught Development</span>
+              <h3 class="chapter-title">Philosophy &amp; Principles</h3>
+              <p class="chapter-kicker-note">Driven by curiosity, iteration, and deep understanding.</p>
+            </div>
+            <div class="chapter-copy-col">
+              <p class="chapter-lead">Self-taught capability grows from curiosity, deliberate exploration, and the willingness to step into unfamiliar territory.</p>
+              <p class="chapter-subcopy">To me, learning is not merely absorbing information—it means understanding how systems work, putting ideas into practice, spotting mistakes, and refining them through iteration.</p>
+              <div class="editorial-meta-block">
+                <span class="editorial-meta-label">Learning Loop</span>
+                <div class="editorial-pill-row is-compact">
+                  <span class="glass-chip">Identify</span>
+                  <span class="glass-chip">Research</span>
+                  <span class="glass-chip">Understand</span>
+                  <span class="glass-chip">Experiment</span>
+                  <span class="glass-chip">Analyze</span>
+                  <span class="glass-chip">Improve</span>
+                  <span class="glass-chip">Repeat</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mindset-grid">
+            <div class="glass-panel principles-panel">
+              <div class="panel-header">
+                <span class="editorial-meta-label">Core Principles</span>
+                <span class="panel-index" aria-hidden="true">05 tenets</span>
+              </div>
+              <ul class="principles-list">
+                <li class="principle-item">
+                  <span class="principle-key">01 · Creativity</span>
+                  <span class="principle-val">Create before judging.</span>
+                </li>
+                <li class="principle-item">
+                  <span class="principle-key">02 · Learning</span>
+                  <span class="principle-val">Understand before memorizing.</span>
+                </li>
+                <li class="principle-item">
+                  <span class="principle-key">03 · Failure</span>
+                  <span class="principle-val">Treat mistakes as data.</span>
+                </li>
+                <li class="principle-item">
+                  <span class="principle-key">04 · Growth</span>
+                  <span class="principle-val">Improve through iteration.</span>
+                </li>
+                <li class="principle-item">
+                  <span class="principle-key">05 · Curiosity</span>
+                  <span class="principle-val">Keep asking why.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="glass-panel version-panel">
+              <div class="panel-header">
+                <span class="editorial-meta-label">Current Focus · Mushab Aqil Sulaeman</span>
+                <span class="panel-index" aria-hidden="true">Live Progress</span>
+              </div>
+              <div class="skill-meters" aria-label="Current skill exploration levels">
+                <div class="skill-meter" data-level="80">
+                  <span class="skill-label">Creative Development</span>
+                  <span class="skill-pct">80%</span>
+                  <span class="skill-track" aria-hidden="true"><span class="skill-fill"></span></span>
+                </div>
+                <div class="skill-meter" data-level="72">
+                  <span class="skill-label">Data Science</span>
+                  <span class="skill-pct">72%</span>
+                  <span class="skill-track" aria-hidden="true"><span class="skill-fill"></span></span>
+                </div>
+                <div class="skill-meter" data-level="68">
+                  <span class="skill-label">Programming</span>
+                  <span class="skill-pct">68%</span>
+                  <span class="skill-track" aria-hidden="true"><span class="skill-fill"></span></span>
+                </div>
+                <div class="skill-meter" data-level="95">
+                  <span class="skill-label">Self-Taught Learning</span>
+                  <span class="skill-pct">95%</span>
+                  <span class="skill-track" aria-hidden="true"><span class="skill-fill"></span></span>
+                </div>
+                <div class="skill-meter" data-level="100">
+                  <span class="skill-label">Continuous Exploration</span>
+                  <span class="skill-pct">100%</span>
+                  <span class="skill-track" aria-hidden="true"><span class="skill-fill"></span></span>
+                </div>
+              </div>
+              <div class="version-footnote">
+                <p class="version-status">Always in progress — refining creativity, knowledge, programming, and analytical thinking.</p>
+                <p class="closing">Learn. Create. Analyze. Iterate.</p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -312,7 +396,7 @@
     <div class="modal-backdrop" data-close-modal="cms-auth-modal"></div>
     <div class="cms-auth-card">
       <button type="button" class="modal-close" data-close-modal="cms-auth-modal" aria-label="Close CMS authentication">&times;</button>
-      <p class="cms-studio-kicker">WITHMUSH_ // PRIVATE ACCESS</p>
+      <span class="cms-studio-kicker">Private Access</span>
       <h3 id="cms-auth-title" class="cms-auth-title">Enter CMS Passcode</h3>
       <p class="cms-auth-desc">This content studio is restricted to the portfolio owner.</p>
       <form id="cms-auth-form" class="cms-auth-form" autocomplete="off">
@@ -329,7 +413,7 @@
     <div class="cms-studio">
       <header class="cms-studio-header">
         <div>
-          <p class="cms-studio-kicker">WITHMUSH_ // PORTFOLIO CMS</p>
+          <span class="cms-studio-kicker">Portfolio Studio</span>
           <h3 id="cms-modal-title" class="cms-studio-title">Manage Portfolio Content</h3>
         </div>
         <button type="button" class="modal-close" data-close-modal="cms-modal" aria-label="Close CMS Studio">&times;</button>
@@ -337,16 +421,16 @@
 
       <div class="cms-studio-tabs" role="tablist">
         <button type="button" class="cms-tab-btn is-active" data-cms-tab="artGallery" role="tab" aria-selected="true">
-          01. Art Gallery
+          01 · Art Gallery
         </button>
         <button type="button" class="cms-tab-btn" data-cms-tab="projects" role="tab" aria-selected="false">
-          02. Projects
+          02 · Projects
         </button>
         <button type="button" class="cms-tab-btn" data-cms-tab="educationExperience" role="tab" aria-selected="false">
-          03. Education &amp; Exp
+          03 · Education &amp; Exp
         </button>
         <button type="button" class="cms-tab-btn" data-cms-tab="github" role="tab" aria-selected="false">
-          04. GitHub Publish
+          04 · GitHub Publish
         </button>
       </div>
 
