@@ -255,15 +255,37 @@
     elements.forEach(el => {
       if (el.dataset.tiltBound === '1') return;
       el.dataset.tiltBound = '1';
+      let rect = null;
+      let tiltRaf = null;
+      let lastX = 0;
+      let lastY = 0;
+
+      el.addEventListener('pointerenter', () => {
+        rect = el.getBoundingClientRect();
+      }, { passive: true });
+
       el.addEventListener('pointermove', e => {
-        const rect = el.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
-        const rx = (-y * 4.5).toFixed(2);
-        const ry = (x * 4.5).toFixed(2);
-        el.style.transform = `perspective(900px) translate3d(0, -6px, 0) rotateX(${rx}deg) rotateY(${ry}deg)`;
-      });
+        if (!rect) rect = el.getBoundingClientRect();
+        lastX = e.clientX;
+        lastY = e.clientY;
+        if (tiltRaf) return;
+        tiltRaf = requestAnimationFrame(() => {
+          tiltRaf = null;
+          if (!rect || !rect.width || !rect.height) return;
+          const x = (lastX - rect.left) / rect.width - 0.5;
+          const y = (lastY - rect.top) / rect.height - 0.5;
+          const rx = (-y * 3.8).toFixed(2);
+          const ry = (x * 3.8).toFixed(2);
+          el.style.transform = `perspective(900px) translate3d(0, -5px, 0) rotateX(${rx}deg) rotateY(${ry}deg)`;
+        });
+      }, { passive: true });
+
       el.addEventListener('pointerleave', () => {
+        rect = null;
+        if (tiltRaf) {
+          cancelAnimationFrame(tiltRaf);
+          tiltRaf = null;
+        }
         el.style.transform = '';
       });
     });
@@ -363,6 +385,7 @@
 
       const dots = [...footer.querySelectorAll('.slider-dot')];
       if (dots.length && cards.length) {
+        const padLeft = parseFloat(getComputedStyle(track).paddingLeft) || 0;
         let activeIdx = 0;
         if (maxScroll <= 2) {
           activeIdx = 0;
@@ -371,7 +394,7 @@
         } else {
           let bestDist = Infinity;
           cards.forEach((card, idx) => {
-            const dist = Math.abs(card.offsetLeft - left);
+            const dist = Math.abs((card.offsetLeft - padLeft) - left);
             if (dist < bestDist) {
               bestDist = dist;
               activeIdx = idx;
@@ -484,7 +507,8 @@
         dot.addEventListener('click', () => {
           const targetCard = cards[Number(dot.dataset.slideIdx)];
           if (!targetCard) return;
-          animateSliderScroll(track, targetCard.offsetLeft);
+          const padLeft = parseFloat(getComputedStyle(track).paddingLeft) || 0;
+          animateSliderScroll(track, targetCard.offsetLeft - padLeft);
         });
       });
     }
@@ -1645,57 +1669,89 @@
   let targetScrollY = window.scrollY;
   let smoothScrollY = window.scrollY;
   let rafId = null;
+  let lastActiveSection = '';
+  let lastHeaderScrolled = null;
+  let heroHidden = false;
+
+  const scrollMetrics = {
+    viewportH: window.innerHeight || 1,
+    isMobile: window.innerWidth <= 900,
+    maxScroll: 1,
+    heroH: window.innerHeight || 1,
+    sectionTops: []
+  };
+
+  function measureScrollMetrics() {
+    const y = window.scrollY;
+    scrollMetrics.viewportH = window.innerHeight || 1;
+    scrollMetrics.isMobile = window.innerWidth <= 900;
+    scrollMetrics.maxScroll = Math.max(1, document.documentElement.scrollHeight - scrollMetrics.viewportH);
+    scrollMetrics.heroH = (heroScene && heroScene.offsetHeight) || scrollMetrics.viewportH;
+    scrollMetrics.sectionTops = sections.map(section => ({
+      id: section.id,
+      top: section.getBoundingClientRect().top + y
+    }));
+  }
 
   function updateNavState(y) {
-    header.classList.toggle('is-scrolled', y > 16);
-    const marker = y + Math.min(window.innerHeight * 0.35, 280);
-    let active = sections[0]?.id || 'about';
-    for (const section of sections) {
-      if (section.getBoundingClientRect().top + y <= marker) active = section.id;
+    const isScrolled = y > 16;
+    if (isScrolled !== lastHeaderScrolled) {
+      lastHeaderScrolled = isScrolled;
+      header.classList.toggle('is-scrolled', isScrolled);
     }
-    if (y + window.innerHeight >= document.documentElement.scrollHeight - 2 && sections.length) {
-      active = sections[sections.length - 1].id;
+
+    const marker = y + Math.min(scrollMetrics.viewportH * 0.35, 280);
+    let active = scrollMetrics.sectionTops[0]?.id || 'about';
+    for (const item of scrollMetrics.sectionTops) {
+      if (item.top <= marker) active = item.id;
     }
-    for (const link of navLinks) {
-      if (link.hash === '#' + active) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
+    if (y >= scrollMetrics.maxScroll - 2 && scrollMetrics.sectionTops.length) {
+      active = scrollMetrics.sectionTops[scrollMetrics.sectionTops.length - 1].id;
+    }
+
+    if (active !== lastActiveSection) {
+      lastActiveSection = active;
+      for (const link of navLinks) {
+        if (link.hash === '#' + active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
     }
   }
 
   function renderFluidFrame() {
-    smoothScrollY += (targetScrollY - smoothScrollY) * 0.14;
-    if (Math.abs(targetScrollY - smoothScrollY) < 0.2) {
+    smoothScrollY += (targetScrollY - smoothScrollY) * 0.18;
+    if (Math.abs(targetScrollY - smoothScrollY) < 0.35) {
       smoothScrollY = targetScrollY;
     }
 
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     if (progressBar) {
-      const ratio = Math.min(1, Math.max(0, smoothScrollY / maxScroll));
+      const ratio = Math.min(1, Math.max(0, smoothScrollY / scrollMetrics.maxScroll));
       progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
     }
 
     if (heroScene && !reducedMotion.matches) {
-      const heroH = heroScene.offsetHeight || window.innerHeight;
-      const p = Math.min(1.25, Math.max(0, smoothScrollY / heroH));
-      const isMobile = window.innerWidth <= 900;
-
-      if (heroBg) {
-        heroBg.style.transform = `translate3d(0, ${(p * (isMobile ? 24 : 64)).toFixed(2)}px, 0) scale(1.03)`;
-      }
-      if (heroBarcode) {
-        heroBarcode.style.transform = `translate3d(0, ${(p * (isMobile ? 34 : 95)).toFixed(2)}px, 0)`;
-        heroBarcode.style.opacity = String(Math.max(0, 1 - p * 1.15).toFixed(3));
-      }
-      if (heroPerson) {
-        const fade = Math.max(0, Math.min(1, 1 - Math.max(0, p - 0.38) / 0.55));
-        heroPerson.style.transform = `translate3d(0, ${(p * (isMobile ? 12 : 28)).toFixed(2)}px, 0)`;
-        heroPerson.style.opacity = fade.toFixed(3);
+      const p = Math.min(1.25, Math.max(0, smoothScrollY / scrollMetrics.heroH));
+      const pastHero = p >= 1.24;
+      if (!pastHero || !heroHidden) {
+        heroHidden = pastHero;
+        if (heroBg) {
+          heroBg.style.transform = `translate3d(0, ${(p * (scrollMetrics.isMobile ? 22 : 56)).toFixed(2)}px, 0) scale(1.03)`;
+        }
+        if (heroBarcode) {
+          heroBarcode.style.transform = `translate3d(0, ${(p * (scrollMetrics.isMobile ? 32 : 88)).toFixed(2)}px, 0)`;
+          heroBarcode.style.opacity = String(Math.max(0, 1 - p * 1.15).toFixed(3));
+        }
+        if (heroPerson) {
+          const fade = Math.max(0, Math.min(1, 1 - Math.max(0, p - 0.38) / 0.55));
+          heroPerson.style.transform = `translate3d(0, ${(p * (scrollMetrics.isMobile ? 12 : 26)).toFixed(2)}px, 0)`;
+          heroPerson.style.opacity = fade.toFixed(3);
+        }
       }
     }
 
     updateNavState(targetScrollY);
 
-    if (Math.abs(targetScrollY - smoothScrollY) >= 0.2) {
+    if (Math.abs(targetScrollY - smoothScrollY) >= 0.35) {
       rafId = requestAnimationFrame(renderFluidFrame);
     } else {
       rafId = null;
@@ -1707,13 +1763,24 @@
     if (!rafId) rafId = requestAnimationFrame(renderFluidFrame);
   }
 
+  measureScrollMetrics();
+  window.addEventListener('load', () => {
+    measureScrollMetrics();
+    renderFluidFrame();
+  }, { once: true });
+
   window.addEventListener('scroll', scheduleFluidFrame, { passive: true });
+  let resizeTimer = null;
   window.addEventListener('resize', () => {
-    scheduleFluidFrame();
-    updateFilterIndicator(projectsFilterBar);
-    updateFilterIndicator(timelineFilterBar);
-    if (artGrid) updateSliderVisualState(artGrid);
-    if (projectsGrid) updateSliderVisualState(projectsGrid);
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      measureScrollMetrics();
+      scheduleFluidFrame();
+      updateFilterIndicator(projectsFilterBar);
+      updateFilterIndicator(timelineFilterBar);
+      if (artGrid) updateSliderVisualState(artGrid);
+      if (projectsGrid) updateSliderVisualState(projectsGrid);
+    }, 80);
   }, { passive: true });
 
   renderFluidFrame();
