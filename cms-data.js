@@ -4,7 +4,7 @@
  */
 
 window.CMS_DATA = {
-  "updatedAt": 1796914376124,
+  "updatedAt": 1796915188974,
   "artGallery": [
     {
       "id": "art-1796914115630",
@@ -31,7 +31,58 @@ window.CMS_DATA = {
       "description": "What we call fear of darkness is really grief for lost light. Amid life’s illusions, pride veils true emotion, turning lingering dread into quiet longing. Constantly wearing masks suppresses sincerity, eventually drowning the authentic self beneath the weight of falsity."
     }
   ],
-  "projects": [],
+  "projects": [
+    {
+      "id": "proj-1796914995020",
+      "title": "NewWIn",
+      "category": "UI/UX Development",
+      "year": "2026",
+      "status": "Completed",
+      "summary": "NewWin is a Windows ricing project powered by Komorebi, YASB, and Windhawk, blending creative visual aesthetics with technical efficiency for personalized workspace",
+      "description": "NewWin is a Windows desktop ricing project that merges design creativity with technical efficiency. Powered by Komorebi, YASB, and Windhawk, it transforms a standard workspace into a minimalist, structured, and responsive interface, turning the operating system into a creative canvas.",
+      "stack": [
+        "CSS"
+      ],
+      "image": "./assets/uploads/proj-1796914995020-1796915174988.png",
+      "link": "",
+      "repo": "https://github.com/qillqy/NewWin.git"
+    },
+    {
+      "id": "proj-1796914789201",
+      "title": "Cloni",
+      "category": "Data Science",
+      "year": "2025 - present",
+      "status": "In Progress",
+      "summary": "A personal conversational AI clone designed to replicate my communication style, thought patterns, and character traits through tailored data and language modeling.",
+      "description": "An experimental project exploring the creation of a personal conversational AI clone that replicates my unique communication style, tone, and character traits. By combining natural language processing with personalized datasets, it investigates how digital systems can authentically mirror human identity.",
+      "stack": [
+        "Python",
+        "SQL",
+        "CSS",
+        "HTML"
+      ],
+      "image": "./assets/uploads/proj-1796914789201-1796915178951.png",
+      "link": "",
+      "repo": ""
+    },
+    {
+      "id": "proj-1796914561199",
+      "title": "qasasuna",
+      "category": "Creative Art",
+      "year": "2022 - present",
+      "status": "In Progress",
+      "summary": "qasasuna is a contemplative project exploring the essence of attachment, observing how bonds form, endure, and shape the meaning of human connection.",
+      "description": "qasasuna is an exploratory project delving into the essence of attachment and relationship dynamics. Through a contemplative approach, it observes how bonds form, endure, and shape our perception of presence, serving as a space to weave stories and understand connection.",
+      "stack": [
+        "Krita",
+        "Ibis Paint",
+        "Canva"
+      ],
+      "image": "./assets/uploads/proj-1796914561199-1796915183048.png",
+      "link": "https://www.instagram.com/qasasuna/",
+      "repo": ""
+    }
+  ],
   "educationExperience": [
     {
       "id": "edu-telkom-university",
