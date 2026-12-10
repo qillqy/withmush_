@@ -4,15 +4,23 @@
  */
 
 window.CMS_DATA = {
-  "updatedAt": 1796913907745,
+  "updatedAt": 1796914376124,
   "artGallery": [
+    {
+      "id": "art-1796914115630",
+      "title": "Nausia",
+      "medium": "Abstract Painting",
+      "year": "2025",
+      "image": "./assets/uploads/art-1796914115630-1796914372298.png",
+      "description": "Night is defined not by intrinsic substance, but as the absence of light. This reveals that identity isn’t purely material; it emerges through interpretive consciousness. Existence transcends empirical proof, shaped equally by perception and intangible feelings that give presence meaning."
+    },
     {
       "id": "art-crimson-study",
       "title": "Distorted",
       "medium": "Abstract Painting",
       "year": "2025",
       "image": "./assets/painting-red.png",
-      "description": "“An exploration of the fractured divide between the inner world of thought and external reality.”"
+      "description": "In trying to embody essence, the self becomes trapped where external reality and internal thought blur. Deemed aberrant and isolated by society, this state blends unresolved trauma with intense imagination, causing the mind to project its constructs as empirically real."
     },
     {
       "id": "art-chromatic-bloom",
@@ -20,7 +28,7 @@ window.CMS_DATA = {
       "medium": "Abstract Painting",
       "year": "2025",
       "image": "./assets/painting-color.png",
-      "description": "An exploration into the meaning and essence of longing itself."
+      "description": "What we call fear of darkness is really grief for lost light. Amid life’s illusions, pride veils true emotion, turning lingering dread into quiet longing. Constantly wearing masks suppresses sincerity, eventually drowning the authentic self beneath the weight of falsity."
     }
   ],
   "projects": [],
