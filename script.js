@@ -52,8 +52,18 @@
     const minDuration = 780;
     let assetsReady = false;
 
+    const criticalFontsPromise = document.fonts
+      ? Promise.allSettled([
+          document.fonts.load('400 1em "Libre Barcode 39 Text"', 'MUSHAB'),
+          document.fonts.load('400 1em "Libre Barcode 128"', 'HELLO'),
+          document.fonts.load('400 1em "Inter"', 'Mushab'),
+          document.fonts.load('500 1em "Inter"', 'Mushab'),
+          document.fonts.ready
+        ])
+      : Promise.resolve();
+
     const readyPromise = Promise.all([
-      document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve(),
+      criticalFontsPromise,
       new Promise(resolve => {
         if (document.readyState === 'complete') resolve();
         else window.addEventListener('load', resolve, { once: true });
