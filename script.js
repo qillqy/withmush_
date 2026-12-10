@@ -376,8 +376,6 @@
     const id = track.id;
     const shell = document.querySelector(`[data-slider-shell="${id}"]`);
     const footer = document.querySelector(`[data-slider-footer="${id}"]`);
-    const prevBtn = document.querySelector(`[data-slider-prev="${id}"]`);
-    const nextBtn = document.querySelector(`[data-slider-next="${id}"]`);
     const cards = getSliderCards(track);
 
     const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
@@ -389,8 +387,6 @@
       shell.classList.toggle('has-prev', hasPrev);
       shell.classList.toggle('has-next', hasNext);
     }
-    if (prevBtn) prevBtn.disabled = !hasPrev;
-    if (nextBtn) nextBtn.disabled = !hasNext;
 
     if (footer) {
       footer.hidden = cards.length === 0;
@@ -438,9 +434,6 @@
     const state = { animId: null, dragging: false, moved: false, startX: 0, startLeft: 0, rafScroll: null };
     sliderInstances.set(id, state);
 
-    const prevBtn = document.querySelector(`[data-slider-prev="${id}"]`);
-    const nextBtn = document.querySelector(`[data-slider-next="${id}"]`);
-
     function slideByCard(dir) {
       const cards = getSliderCards(track);
       if (!cards.length) return;
@@ -448,9 +441,6 @@
       const step = (cards[0].getBoundingClientRect().width || 300) + gap;
       animateSliderScroll(track, track.scrollLeft + dir * step);
     }
-
-    prevBtn?.addEventListener('click', () => slideByCard(-1));
-    nextBtn?.addEventListener('click', () => slideByCard(1));
 
     track.addEventListener('keydown', e => {
       if (e.key === 'ArrowRight') {
@@ -579,10 +569,7 @@
               <div class="painting-frame-wrap">${visual}</div>
               <figcaption class="painting-caption">
                 <span class="painting-caption-title">${num} · ${escapeHtml(art.title || 'Untitled')}</span>
-                <div class="painting-caption-row">
-                  <span class="painting-caption-meta">${escapeHtml([art.medium, art.year].filter(Boolean).join(' · '))}</span>
-                  <span class="frame-cue">Details &#8635;</span>
-                </div>
+                <span class="painting-caption-meta">${escapeHtml([art.medium, art.year].filter(Boolean).join(' · '))}</span>
               </figcaption>
             </div>
             <div class="card-face card-face-back">
@@ -591,13 +578,9 @@
                   <span class="card-back-badge">${escapeHtml(art.medium || 'Visual Art')}</span>
                   ${art.year ? `<span>${escapeHtml(art.year)}</span>` : ''}
                 </div>
-                <button type="button" class="card-flip-back-btn" aria-label="Flip back">&#8634; Back</button>
               </div>
               <h4 class="card-back-title">${num} · ${escapeHtml(art.title || 'Untitled')}</h4>
               <p class="card-back-desc">${escapeHtml(art.description || 'No artist note added yet.')}</p>
-              <div class="card-back-actions">
-                <button type="button" class="card-expand-btn" data-expand-art="${escapeHtml(art.id)}">Full View &#8599;</button>
-              </div>
             </div>
           </div>
         </figure>`;
@@ -607,18 +590,7 @@
     cards.forEach(card => {
       card.addEventListener('click', e => {
         if (wasSliderDragged(artGrid)) return;
-        const expandBtn = e.target.closest('[data-expand-art]');
-        if (expandBtn) {
-          e.stopPropagation();
-          openArtModal(expandBtn.dataset.expandArt);
-          return;
-        }
         if (e.target.closest('a')) return;
-        if (e.target.closest('.card-flip-back-btn')) {
-          e.stopPropagation();
-          toggleFlipCard(card, false);
-          return;
-        }
         toggleFlipCard(card);
       });
       card.addEventListener('keydown', e => {
@@ -714,10 +686,7 @@
                 </div>
                 <h4 class="frame-title">${escapeHtml(proj.title)}</h4>
                 <p class="frame-summary">${escapeHtml(proj.summary || proj.description || '')}</p>
-                <div class="frame-footer">
-                  <div class="frame-tags">${stackTags}</div>
-                  <span class="frame-cue">Details &#8635;</span>
-                </div>
+                ${stackTags ? `<div class="frame-footer"><div class="frame-tags">${stackTags}</div></div>` : ''}
               </div>
             </div>
             <div class="card-face card-face-back">
@@ -727,15 +696,11 @@
                   ${proj.year ? `<span>${escapeHtml(proj.year)}</span>` : ''}
                   ${proj.status ? `<span>· ${escapeHtml(proj.status)}</span>` : ''}
                 </div>
-                <button type="button" class="card-flip-back-btn" aria-label="Flip back">&#8634; Back</button>
               </div>
               <h4 class="card-back-title">${escapeHtml(proj.title)}</h4>
               <p class="card-back-desc">${escapeHtml(proj.description || proj.summary || '')}</p>
               ${allStackTags ? `<div class="card-back-stack">${allStackTags}</div>` : ''}
-              <div class="card-back-actions">
-                ${backLinks.length ? `<div class="card-back-links">${backLinks.join('')}</div>` : ''}
-                <button type="button" class="card-expand-btn" data-expand-project="${escapeHtml(proj.id)}">Full View &#8599;</button>
-              </div>
+              ${backLinks.length ? `<div class="card-back-actions"><div class="card-back-links">${backLinks.join('')}</div></div>` : ''}
             </div>
           </div>
         </article>`;
@@ -745,18 +710,7 @@
     cards.forEach(card => {
       card.addEventListener('click', e => {
         if (wasSliderDragged(projectsGrid)) return;
-        const expandBtn = e.target.closest('[data-expand-project]');
-        if (expandBtn) {
-          e.stopPropagation();
-          openProjectModal(expandBtn.dataset.expandProject);
-          return;
-        }
         if (e.target.closest('a')) return;
-        if (e.target.closest('.card-flip-back-btn')) {
-          e.stopPropagation();
-          toggleFlipCard(card, false);
-          return;
-        }
         toggleFlipCard(card);
       });
       card.addEventListener('keydown', e => {
@@ -1271,8 +1225,11 @@
           </div>
         </div>
         <div class="cms-field is-full">
-          <label for="f-description">Artist Note / Description</label>
-          <textarea id="f-description" name="description">${escapeHtml(current.description)}</textarea>
+          <div class="cms-label-row">
+            <label for="f-description">Artist Note / Description</label>
+            <span class="cms-word-counter" data-counter-for="f-description"></span>
+          </div>
+          <textarea id="f-description" name="description" data-max-words="40">${escapeHtml(current.description)}</textarea>
         </div>
         <div class="cms-form-actions">
           <button type="button" id="cms-delete-item" class="cms-btn cms-btn-danger">Delete Artwork</button>
@@ -1311,12 +1268,18 @@
           </div>
         </div>
         <div class="cms-field is-full">
-          <label for="f-summary">Short Summary (shown on gallery card)</label>
-          <textarea id="f-summary" name="summary">${escapeHtml(current.summary)}</textarea>
+          <div class="cms-label-row">
+            <label for="f-summary">Short Summary (card front)</label>
+            <span class="cms-word-counter" data-counter-for="f-summary"></span>
+          </div>
+          <textarea id="f-summary" name="summary" data-max-words="22">${escapeHtml(current.summary)}</textarea>
         </div>
         <div class="cms-field is-full">
-          <label for="f-description">Full Description (shown in detail modal)</label>
-          <textarea id="f-description" name="description">${escapeHtml(current.description)}</textarea>
+          <div class="cms-label-row">
+            <label for="f-description">Card Description (card back)</label>
+            <span class="cms-word-counter" data-counter-for="f-description"></span>
+          </div>
+          <textarea id="f-description" name="description" data-max-words="45">${escapeHtml(current.description)}</textarea>
         </div>
         <div class="cms-field">
           <label for="f-link">Live / Demo URL (optional)</label>
@@ -1385,11 +1348,48 @@
       });
     }
 
+    bindWordLimits(cmsForm);
+
     document.getElementById('cms-delete-item')?.addEventListener('click', () => {
       cmsState[cmsActiveTab] = cmsState[cmsActiveTab].filter(item => item.id !== cmsSelectedId);
       cmsSelectedId = cmsState[cmsActiveTab][0]?.id || null;
       syncAndRefreshUI();
       showToast('Item deleted.');
+    });
+  }
+
+  function countWords(text) {
+    const trimmed = String(text || '').trim();
+    return trimmed ? trimmed.split(/\s+/).length : 0;
+  }
+
+  function trimToMaxWords(text, maxWords) {
+    const str = String(text || '');
+    if (!maxWords || countWords(str) <= maxWords) return str;
+    const parts = str.trim().split(/\s+/).slice(0, maxWords);
+    return parts.join(' ');
+  }
+
+  function bindWordLimits(formEl) {
+    formEl.querySelectorAll('textarea[data-max-words]').forEach(textarea => {
+      const max = Number(textarea.dataset.maxWords || 0);
+      const counter = formEl.querySelector(`[data-counter-for="${textarea.id}"]`);
+      if (!max) return;
+
+      const update = enforce => {
+        let words = countWords(textarea.value);
+        if (enforce && words > max) {
+          textarea.value = trimToMaxWords(textarea.value, max);
+          words = max;
+        }
+        if (counter) {
+          counter.textContent = `${words} / ${max} words`;
+          counter.classList.toggle('is-limit', words >= max);
+        }
+      };
+
+      update(false);
+      textarea.addEventListener('input', () => update(true));
     });
   }
 
@@ -1405,15 +1405,15 @@
       current.medium = String(fd.get('medium') || '').trim() || 'Visual Art';
       current.year = String(fd.get('year') || '').trim();
       current.image = String(fd.get('image') || '').trim();
-      current.description = String(fd.get('description') || '').trim();
+      current.description = trimToMaxWords(String(fd.get('description') || '').trim(), 40);
     } else if (cmsActiveTab === 'projects') {
       current.title = String(fd.get('title') || '').trim() || 'Untitled Project';
       current.category = String(fd.get('category') || '').trim() || 'General';
       current.year = String(fd.get('year') || '').trim();
       current.status = String(fd.get('status') || '').trim();
       current.image = String(fd.get('image') || '').trim();
-      current.summary = String(fd.get('summary') || '').trim();
-      current.description = String(fd.get('description') || '').trim();
+      current.summary = trimToMaxWords(String(fd.get('summary') || '').trim(), 22);
+      current.description = trimToMaxWords(String(fd.get('description') || '').trim(), 45);
       current.link = String(fd.get('link') || '').trim();
       current.repo = String(fd.get('repo') || '').trim();
       current.stack = String(fd.get('stack') || '').split(',').map(s => s.trim()).filter(Boolean);
