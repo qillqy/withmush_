@@ -4,6 +4,7 @@
  */
 
 window.CMS_DATA = {
+  "updatedAt": 1796913907745,
   "artGallery": [
     {
       "id": "art-crimson-study",
@@ -22,61 +23,7 @@ window.CMS_DATA = {
       "description": "An exploration into the meaning and essence of longing itself."
     }
   ],
-  "projects": [
-    {
-      "id": "proj-withmush-portfolio",
-      "title": "Personal Portfolio — withmush_",
-      "category": "Web Development",
-      "year": "2026",
-      "status": "Active",
-      "summary": "An editorial, code-inspired personal portfolio combining gallery-framed visuals, fluid motion, and a built-in private CMS.",
-      "description": "Designed to bridge technical craft and visual storytelling in a lightweight static web experience. Features JetBrains Mono and Libre Barcode typography, framed exhibition layouts, smooth scroll choreography, and a passcode-protected CMS for managing artworks, projects, and academic milestones.",
-      "stack": [
-        "HTML5",
-        "CSS3",
-        "JavaScript",
-        "UI/UX Design"
-      ],
-      "image": "",
-      "link": "",
-      "repo": ""
-    },
-    {
-      "id": "proj-data-exploration",
-      "title": "Exploratory Data Analysis & Visualization",
-      "category": "Data Science",
-      "year": "2025",
-      "status": "Completed",
-      "summary": "End-to-end dataset exploration, cleaning, statistical analysis, and clear visual storytelling to support data-driven decisions.",
-      "description": "A series of analytical experiments built with Python and statistical modeling to uncover anomalies, variable correlations, and actionable patterns presented through clean visual narratives.",
-      "stack": [
-        "Python",
-        "Statistics",
-        "Data Analysis",
-        "SQL"
-      ],
-      "image": "",
-      "link": "",
-      "repo": ""
-    },
-    {
-      "id": "proj-painting-series",
-      "title": "Abstract Visual Exploration — Painting Series",
-      "category": "Creative Art",
-      "year": "2025",
-      "status": "Completed",
-      "summary": "A hands-on study of color harmony, texture, and abstract composition as a discipline for visual thinking.",
-      "description": "A curated series of abstract paintings combining observation, experimentation, and visual reflection. This creative practice directly informs my approach to interface composition and data visualization.",
-      "stack": [
-        "Visual Thinking",
-        "Composition",
-        "Color Study"
-      ],
-      "image": "./assets/painting-color.png",
-      "link": "",
-      "repo": ""
-    }
-  ],
+  "projects": [],
   "educationExperience": [
     {
       "id": "edu-telkom-university",
