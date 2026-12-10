@@ -727,11 +727,13 @@ button:active, .nav a:active, .cms-filter-btn:active, .cms-btn:active {
   flex-wrap: nowrap;
   gap: clamp(16px, 2cqw, 26px);
   overflow-x: auto;
-  overflow-y: visible;
+  overflow-y: hidden;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: var(--slider-gutter);
   scrollbar-width: none;
-  padding: 12px var(--slider-gutter) 24px;
+  padding: 52px var(--slider-gutter) 62px;
+  margin-top: -40px;
+  margin-bottom: -38px;
   -webkit-overflow-scrolling: touch;
   cursor: grab;
   user-select: none;
@@ -760,6 +762,8 @@ button:active, .nav a:active, .cms-filter-btn:active, .cms-btn:active {
 }
 
 .slider-footer {
+  position: relative;
+  z-index: 2;
   margin-top: 2px;
   display: flex;
   align-items: center;
@@ -815,21 +819,26 @@ button:active, .nav a:active, .cms-filter-btn:active, .cms-btn:active {
 .painting-item {
   flex: 0 0 clamp(255px, 29cqw, 350px);
   scroll-snap-align: start;
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  padding: clamp(10px, 1.1cqw, 14px);
-  border-radius: 22px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), var(--frame-shadow);
+  perspective: 1800px;
   cursor: pointer;
-  transition: transform .45s var(--ease-fluid), border-color .35s var(--ease-fluid), box-shadow .45s var(--ease-fluid);
+  transition: transform .45s var(--ease-fluid);
 }
-.painting-item:hover {
+.painting-item:not(.is-flipped):hover {
   transform: translate3d(0, -6px, 0);
-  background: var(--glass-bg-hover);
-  border-color: var(--glass-border-strong);
-  box-shadow: var(--frame-shadow-hover);
+}
+.painting-item.is-flipped,
+.gallery-frame-card.is-flipped,
+.painting-item.is-flipping,
+.gallery-frame-card.is-flipping {
+  z-index: 6;
+}
+.painting-item.is-flipped,
+.gallery-frame-card.is-flipped {
+  transform: none !important;
 }
 .painting-frame-wrap {
   width: 100%;
@@ -846,7 +855,7 @@ button:active, .nav a:active, .cms-filter-btn:active, .cms-btn:active {
   object-fit: cover;
   transition: transform .7s var(--ease-fluid);
 }
-.painting-item:hover .painting { transform: scale(1.035); }
+.painting-item:not(.is-flipped):hover .painting { transform: scale(1.035); }
 .art-placeholder { aspect-ratio: 325 / 406; }
 .painting-caption {
   display: flex;
@@ -860,6 +869,12 @@ button:active, .nav a:active, .cms-filter-btn:active, .cms-btn:active {
   font-weight: 500;
   color: var(--white);
   letter-spacing: -.01em;
+}
+.painting-caption-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 .painting-caption-meta {
   font-size: clamp(11.5px, .88cqw, 13px);
@@ -876,26 +891,220 @@ button:active, .nav a:active, .cms-filter-btn:active, .cms-btn:active {
   flex: 0 0 clamp(295px, 34.5cqw, 405px);
   scroll-snap-align: start;
   position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  background: var(--glass-bg);
   color: var(--white);
-  padding: clamp(12px, 1.2cqw, 16px);
-  border-radius: 22px;
-  border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), var(--frame-shadow);
+  perspective: 1800px;
   cursor: pointer;
   text-align: left;
-  transition: transform .45s var(--ease-fluid), box-shadow .45s var(--ease-fluid), border-color .35s var(--ease-fluid);
+  transition: transform .45s var(--ease-fluid);
 }
-.gallery-frame-card:hover {
+.gallery-frame-card:not(.is-flipped):hover {
   transform: translate3d(0, -7px, 0);
+}
+.gallery-frame-card:not(.is-flipped):active {
+  transform: translate3d(0, -3px, 0) scale(.992);
+}
+
+/* ============================================================================
+   3D FLIP CARD ENGINE (Art Gallery & Projects CMS Cards)
+   ============================================================================ */
+.card-flip-inner {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  transform-style: preserve-3d;
+  transition: transform .74s var(--ease-fluid);
+  will-change: transform;
+}
+.is-flipped > .card-flip-inner {
+  transform: rotateY(180deg);
+}
+.card-face {
+  border-radius: 22px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), var(--frame-shadow);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: background-color .35s var(--ease-fluid), border-color .35s var(--ease-fluid), box-shadow .45s var(--ease-fluid);
+}
+.card-face-front {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.painting-item .card-face-front {
+  padding: clamp(10px, 1.1cqw, 14px);
+}
+.gallery-frame-card .card-face-front {
+  padding: clamp(12px, 1.2cqw, 16px);
+}
+.painting-item:not(.is-flipped):hover .card-face-front,
+.gallery-frame-card:not(.is-flipped):hover .card-face-front {
   background: var(--glass-bg-hover);
   border-color: var(--glass-border-strong);
   box-shadow: var(--frame-shadow-hover);
 }
-.gallery-frame-card:active {
-  transform: translate3d(0, -3px, 0) scale(.992);
+.card-face-back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(16px, 1.5cqw, 22px);
+  background:
+    radial-gradient(ellipse 85% 55% at 88% 0%, rgba(182, 170, 140, .14), transparent 62%),
+    linear-gradient(160deg, rgba(36, 36, 36, .97) 0%, rgba(20, 20, 20, .98) 100%);
+  border-color: var(--glass-border-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), var(--frame-shadow-hover);
+  overflow: hidden;
+  pointer-events: none;
+}
+.is-flipped .card-face-front {
+  pointer-events: none;
+}
+.is-flipped .card-face-back {
+  pointer-events: auto;
+}
+.card-back-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, .10);
+}
+.card-back-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-family: Inter, sans-serif;
+  font-size: clamp(11px, .84cqw, 12px);
+  color: var(--white-50);
+}
+.card-back-badge {
+  padding: 3px 10px;
+  border-radius: 40px;
+  background: rgba(255, 255, 255, .10);
+  border: 1px solid rgba(255, 255, 255, .18);
+  color: var(--white);
+  font-weight: 500;
+}
+.card-flip-back-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 40px;
+  border: 1px solid rgba(255, 255, 255, .20);
+  background: rgba(255, 255, 255, .06);
+  color: var(--white-85);
+  font-family: Inter, sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color .25s ease, border-color .25s ease, transform .25s var(--ease-fluid);
+}
+.card-flip-back-btn:hover {
+  background: rgba(255, 255, 255, .16);
+  border-color: rgba(255, 255, 255, .38);
+  color: var(--white);
+}
+.card-back-title {
+  font-family: Inter, sans-serif;
+  font-size: clamp(16px, 1.32cqw, 20px);
+  font-weight: 500;
+  line-height: 1.28;
+  letter-spacing: -.018em;
+  color: var(--white);
+}
+.card-back-desc {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+  font-family: Inter, sans-serif;
+  font-size: clamp(12.5px, .95cqw, 14px);
+  line-height: 1.64;
+  color: var(--white-85);
+  white-space: pre-line;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, .22) transparent;
+}
+.card-back-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.card-back-actions {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, .10);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.card-back-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.card-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 40px;
+  background: var(--white);
+  color: #161616;
+  font-family: Inter, sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: transform .25s var(--ease-fluid), opacity .25s ease;
+}
+.card-back-link.is-secondary {
+  background: rgba(255, 255, 255, .08);
+  color: var(--white);
+  border: 1px solid rgba(255, 255, 255, .22);
+}
+.card-back-link:hover {
+  transform: translateY(-1px);
+  opacity: .92;
+}
+.card-expand-btn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 40px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  background: rgba(255, 255, 255, .06);
+  color: var(--white-85);
+  font-family: Inter, sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color .25s ease, border-color .25s ease, color .25s ease;
+}
+.card-expand-btn:hover {
+  background: rgba(255, 255, 255, .16);
+  border-color: rgba(255, 255, 255, .40);
+  color: var(--white);
 }
 
 .frame-canvas {
@@ -2110,12 +2319,15 @@ button:active, .nav a:active, .cms-filter-btn:active, .cms-btn:active {
   .slider-btn { width: 34px; height: 34px; font-size: 14px; }
 
   /* Art & Project Slider Cards Mobile */
-  .cms-slider-track { gap: 14px; padding: 10px var(--slider-gutter) 20px; }
-  .painting-item { flex: 0 0 clamp(220px, 72vw, 290px); padding: 9px; border-radius: 18px; }
+  .cms-slider-track { gap: 14px; padding: 40px var(--slider-gutter) 48px; margin-top: -30px; margin-bottom: -28px; }
+  .painting-item { flex: 0 0 clamp(220px, 72vw, 290px); }
+  .painting-item .card-face-front { padding: 9px; }
+  .card-face { border-radius: 18px; }
   .painting-frame-wrap { border-radius: 11px; }
   .painting-caption { padding-top: 9px; }
 
-  .gallery-frame-card { flex: 0 0 clamp(260px, 80vw, 330px); padding: 12px; border-radius: 18px; }
+  .gallery-frame-card { flex: 0 0 clamp(260px, 80vw, 330px); }
+  .gallery-frame-card .card-face-front { padding: 12px; }
   .frame-canvas { border-radius: 11px; }
   .frame-plaque { padding-top: 12px; }
   .frame-meta { font-size: 11px; margin-bottom: 6px; }
@@ -2209,7 +2421,7 @@ button:active, .nav a:active, .cms-filter-btn:active, .cms-btn:active {
   .reveal { opacity: 1; transform: none; transition: none; }
   .nav, .nav a, .nav a::after, .contact-barcode, .contact-barcode::after,
   .editorial-pill, .glass-chip, .cms-filter-btn, .slider-btn, .slider-dot, .slider-progress-fill,
-  .gallery-frame-card, .timeline-frame-card, .painting-item, .filter-indicator,
+  .gallery-frame-card, .timeline-frame-card, .painting-item, .card-flip-inner, .card-face, .filter-indicator,
   .skill-fill, .modal-overlay, .project-modal-card, .cms-studio {
     transition: none;
   }

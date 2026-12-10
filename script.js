@@ -261,16 +261,25 @@
       let lastY = 0;
 
       el.addEventListener('pointerenter', () => {
+        if (el.classList.contains('is-flipped')) return;
         rect = el.getBoundingClientRect();
       }, { passive: true });
 
       el.addEventListener('pointermove', e => {
+        if (el.classList.contains('is-flipped')) {
+          el.style.transform = '';
+          return;
+        }
         if (!rect) rect = el.getBoundingClientRect();
         lastX = e.clientX;
         lastY = e.clientY;
         if (tiltRaf) return;
         tiltRaf = requestAnimationFrame(() => {
           tiltRaf = null;
+          if (el.classList.contains('is-flipped')) {
+            el.style.transform = '';
+            return;
+          }
           if (!rect || !rect.width || !rect.height) return;
           const x = (lastX - rect.left) / rect.width - 0.5;
           const y = (lastY - rect.top) / rect.height - 0.5;
@@ -289,6 +298,19 @@
         el.style.transform = '';
       });
     });
+  }
+
+  function toggleFlipCard(card, forceState) {
+    if (!card) return;
+    const next = typeof forceState === 'boolean' ? forceState : !card.classList.contains('is-flipped');
+    card.classList.add('is-flipping');
+    card.classList.toggle('is-flipped', next);
+    card.setAttribute('aria-expanded', String(next));
+    if (next) card.style.transform = '';
+    clearTimeout(card._flipTimer);
+    card._flipTimer = window.setTimeout(() => {
+      card.classList.remove('is-flipping');
+    }, 780);
   }
 
   // ==========================================================================
@@ -551,26 +573,59 @@
            </div>`;
 
       return `
-        <figure class="painting-item" tabindex="0" role="button" data-art-id="${escapeHtml(art.id)}" aria-label="View artwork ${escapeHtml(art.title)}">
-          <div class="painting-frame-wrap">${visual}</div>
-          <figcaption class="painting-caption">
-            <span class="painting-caption-title">${num} · ${escapeHtml(art.title || 'Untitled')}</span>
-            <span class="painting-caption-meta">${escapeHtml([art.medium, art.year].filter(Boolean).join(' · '))}</span>
-          </figcaption>
+        <figure class="painting-item" tabindex="0" role="button" aria-expanded="false" data-art-id="${escapeHtml(art.id)}" aria-label="Flip artwork card ${escapeHtml(art.title)}">
+          <div class="card-flip-inner">
+            <div class="card-face card-face-front">
+              <div class="painting-frame-wrap">${visual}</div>
+              <figcaption class="painting-caption">
+                <span class="painting-caption-title">${num} · ${escapeHtml(art.title || 'Untitled')}</span>
+                <div class="painting-caption-row">
+                  <span class="painting-caption-meta">${escapeHtml([art.medium, art.year].filter(Boolean).join(' · '))}</span>
+                  <span class="frame-cue">Details &#8635;</span>
+                </div>
+              </figcaption>
+            </div>
+            <div class="card-face card-face-back">
+              <div class="card-back-top">
+                <div class="card-back-meta">
+                  <span class="card-back-badge">${escapeHtml(art.medium || 'Visual Art')}</span>
+                  ${art.year ? `<span>${escapeHtml(art.year)}</span>` : ''}
+                </div>
+                <button type="button" class="card-flip-back-btn" aria-label="Flip back">&#8634; Back</button>
+              </div>
+              <h4 class="card-back-title">${num} · ${escapeHtml(art.title || 'Untitled')}</h4>
+              <p class="card-back-desc">${escapeHtml(art.description || 'No artist note added yet.')}</p>
+              <div class="card-back-actions">
+                <button type="button" class="card-expand-btn" data-expand-art="${escapeHtml(art.id)}">Full View &#8599;</button>
+              </div>
+            </div>
+          </div>
         </figure>`;
     }).join('');
 
     const cards = [...artGrid.querySelectorAll('.painting-item')];
     cards.forEach(card => {
-      const open = () => {
+      card.addEventListener('click', e => {
         if (wasSliderDragged(artGrid)) return;
-        openArtModal(card.dataset.artId);
-      };
-      card.addEventListener('click', open);
+        const expandBtn = e.target.closest('[data-expand-art]');
+        if (expandBtn) {
+          e.stopPropagation();
+          openArtModal(expandBtn.dataset.expandArt);
+          return;
+        }
+        if (e.target.closest('a')) return;
+        if (e.target.closest('.card-flip-back-btn')) {
+          e.stopPropagation();
+          toggleFlipCard(card, false);
+          return;
+        }
+        toggleFlipCard(card);
+      });
       card.addEventListener('keydown', e => {
+        if (e.target !== card) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          open();
+          toggleFlipCard(card);
         }
       });
     });
@@ -642,19 +697,45 @@
              <span class="frame-art-cat">${escapeHtml(proj.category || 'Project')}</span>
            </div>`;
 
+      const allStackTags = (proj.stack || []).map(t => `<span class="frame-tag">${escapeHtml(t)}</span>`).join('');
+      const backLinks = [];
+      if (proj.link) backLinks.push(`<a class="card-back-link" href="${escapeHtml(proj.link)}" target="_blank" rel="noopener noreferrer">Visit &#8599;</a>`);
+      if (proj.repo) backLinks.push(`<a class="card-back-link is-secondary" href="${escapeHtml(proj.repo)}" target="_blank" rel="noopener noreferrer">Code &#8599;</a>`);
+
       return `
-        <article class="gallery-frame-card" tabindex="0" role="button" data-project-id="${escapeHtml(proj.id)}" aria-label="View project details for ${escapeHtml(proj.title)}">
-          <div class="frame-canvas">${visual}</div>
-          <div class="frame-plaque">
-            <div class="frame-meta">
-              <span>${num} · ${escapeHtml(proj.category || 'Project')}</span>
-              <span>${escapeHtml(proj.year || '')}</span>
+        <article class="gallery-frame-card" tabindex="0" role="button" aria-expanded="false" data-project-id="${escapeHtml(proj.id)}" aria-label="Flip project card for ${escapeHtml(proj.title)}">
+          <div class="card-flip-inner">
+            <div class="card-face card-face-front">
+              <div class="frame-canvas">${visual}</div>
+              <div class="frame-plaque">
+                <div class="frame-meta">
+                  <span>${num} · ${escapeHtml(proj.category || 'Project')}</span>
+                  <span>${escapeHtml(proj.year || '')}</span>
+                </div>
+                <h4 class="frame-title">${escapeHtml(proj.title)}</h4>
+                <p class="frame-summary">${escapeHtml(proj.summary || proj.description || '')}</p>
+                <div class="frame-footer">
+                  <div class="frame-tags">${stackTags}</div>
+                  <span class="frame-cue">Details &#8635;</span>
+                </div>
+              </div>
             </div>
-            <h4 class="frame-title">${escapeHtml(proj.title)}</h4>
-            <p class="frame-summary">${escapeHtml(proj.summary || proj.description || '')}</p>
-            <div class="frame-footer">
-              <div class="frame-tags">${stackTags}</div>
-              <span class="frame-cue">Details &rarr;</span>
+            <div class="card-face card-face-back">
+              <div class="card-back-top">
+                <div class="card-back-meta">
+                  <span class="card-back-badge">${escapeHtml(proj.category || 'Project')}</span>
+                  ${proj.year ? `<span>${escapeHtml(proj.year)}</span>` : ''}
+                  ${proj.status ? `<span>· ${escapeHtml(proj.status)}</span>` : ''}
+                </div>
+                <button type="button" class="card-flip-back-btn" aria-label="Flip back">&#8634; Back</button>
+              </div>
+              <h4 class="card-back-title">${escapeHtml(proj.title)}</h4>
+              <p class="card-back-desc">${escapeHtml(proj.description || proj.summary || '')}</p>
+              ${allStackTags ? `<div class="card-back-stack">${allStackTags}</div>` : ''}
+              <div class="card-back-actions">
+                ${backLinks.length ? `<div class="card-back-links">${backLinks.join('')}</div>` : ''}
+                <button type="button" class="card-expand-btn" data-expand-project="${escapeHtml(proj.id)}">Full View &#8599;</button>
+              </div>
             </div>
           </div>
         </article>`;
@@ -662,15 +743,27 @@
 
     const cards = [...projectsGrid.querySelectorAll('.gallery-frame-card')];
     cards.forEach(card => {
-      const open = () => {
+      card.addEventListener('click', e => {
         if (wasSliderDragged(projectsGrid)) return;
-        openProjectModal(card.dataset.projectId);
-      };
-      card.addEventListener('click', open);
+        const expandBtn = e.target.closest('[data-expand-project]');
+        if (expandBtn) {
+          e.stopPropagation();
+          openProjectModal(expandBtn.dataset.expandProject);
+          return;
+        }
+        if (e.target.closest('a')) return;
+        if (e.target.closest('.card-flip-back-btn')) {
+          e.stopPropagation();
+          toggleFlipCard(card, false);
+          return;
+        }
+        toggleFlipCard(card);
+      });
       card.addEventListener('keydown', e => {
+        if (e.target !== card) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          open();
+          toggleFlipCard(card);
         }
       });
     });
@@ -818,7 +911,11 @@
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       const openOverlay = document.querySelector('.modal-overlay.is-open');
-      if (openOverlay) closeModal(openOverlay);
+      if (openOverlay) {
+        closeModal(openOverlay);
+      } else {
+        document.querySelectorAll('.is-flipped').forEach(card => toggleFlipCard(card, false));
+      }
     }
     if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'e') {
       e.preventDefault();
